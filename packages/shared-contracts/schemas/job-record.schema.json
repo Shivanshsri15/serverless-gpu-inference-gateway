@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sgig.local/schemas/job-record.schema.json",
+  "title": "JobRecord",
+  "description": "Persisted inference job metadata and result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "jobId",
+    "prompt",
+    "maxTokens",
+    "status",
+    "createdAt",
+    "startedAt",
+    "completedAt",
+    "result",
+    "error"
+  ],
+  "properties": {
+    "jobId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "prompt": {
+      "type": "string"
+    },
+    "maxTokens": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "status": {
+      "$ref": "job-status.schema.json"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "startedAt": {
+      "type": ["string", "null"],
+      "format": "date-time"
+    },
+    "completedAt": {
+      "type": ["string", "null"],
+      "format": "date-time"
+    },
+    "result": {
+      "type": ["string", "null"]
+    },
+    "error": {
+      "type": ["string", "null"]
+    }
+  }
+}

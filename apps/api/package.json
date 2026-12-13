@@ -1,0 +1,30 @@
+{
+  "name": "@sgig/api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Control plane HTTP API for inference job submission and status",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/index.js",
+    "dev": "npm run build && node dist/index.js",
+    "test": "npm run build && node --test dist/app.test.js"
+  },
+  "dependencies": {
+    "@sgig/queue": "0.1.0",
+    "@sgig/shared-contracts": "0.1.0",
+    "@sgig/storage": "0.1.0",
+    "express": "^4.21.2",
+    "pino": "^9.6.0",
+    "pino-http": "^10.3.0",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.10.2",
+    "@types/supertest": "^6.0.2",
+    "supertest": "^7.0.0",
+    "typescript": "^5.7.2"
+  }
+}

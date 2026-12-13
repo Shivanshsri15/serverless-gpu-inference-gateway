@@ -1,0 +1,16 @@
+[project]
+name = "sgig-worker"
+version = "0.1.0"
+description = "Local inference job worker for the GPU inference gateway (Phase 1)"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+sgig-worker = "worker.__main__:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

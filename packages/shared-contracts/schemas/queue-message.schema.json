@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sgig.local/schemas/queue-message.schema.json",
+  "title": "QueueMessage",
+  "description": "Payload enqueued for the inference worker. Full job data is in the job store.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["jobId"],
+  "properties": {
+    "jobId": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

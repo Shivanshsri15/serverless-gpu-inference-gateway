@@ -1,0 +1,17 @@
+pyproject.toml
+sgig_worker.egg-info/PKG-INFO
+sgig_worker.egg-info/SOURCES.txt
+sgig_worker.egg-info/dependency_links.txt
+sgig_worker.egg-info/entry_points.txt
+sgig_worker.egg-info/requires.txt
+sgig_worker.egg-info/top_level.txt
+tests/test_job_processor.py
+tests/test_placeholder_inference.py
+worker/__init__.py
+worker/__main__.py
+worker/config.py
+worker/inference_handler.py
+worker/job_processor.py
+worker/local_file_job_repository.py
+worker/local_file_queue.py
+worker/models.py

@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+apps/worker/.venv/
+apps/worker/venv/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# Build outputs
+dist/
+build/
+*.tsbuildinfo
+coverage/
+
+# Runtime data (local queue + job store)
+data/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*

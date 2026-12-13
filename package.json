@@ -1,0 +1,24 @@
+{
+  "name": "serverless-gpu-inference-gateway",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Serverless-to-Spot GPU Inference Gateway — local backend foundation (Phase 1)",
+  "workspaces": [
+    "packages/shared-contracts",
+    "packages/storage",
+    "packages/queue",
+    "apps/api"
+  ],
+  "scripts": {
+    "build": "npm run build -w @sgig/shared-contracts && npm run build -w @sgig/storage && npm run build -w @sgig/queue && npm run build -w @sgig/api",
+    "test": "npm run test -w @sgig/shared-contracts && npm run test -w @sgig/storage && npm run test -w @sgig/queue && npm run test -w @sgig/api && npm run test:worker && npm run test:integration",
+    "typecheck": "npm run typecheck -w @sgig/shared-contracts && npm run typecheck -w @sgig/storage && npm run typecheck -w @sgig/queue && npm run typecheck -w @sgig/api",
+    "start:api": "npm run start -w @sgig/api",
+    "test:worker": "node scripts/run-python.mjs --cwd apps/worker -m pytest -q",
+    "test:integration": "node scripts/run-python.mjs -m pytest tests/integration -q"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}

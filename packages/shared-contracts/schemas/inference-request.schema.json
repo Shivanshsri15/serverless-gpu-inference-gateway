@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sgig.local/schemas/inference-request.schema.json",
+  "title": "InferenceRequest",
+  "description": "POST /api/v1/inference request body",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["prompt", "maxTokens"],
+  "properties": {
+    "prompt": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Non-empty user prompt. Max length enforced by API config."
+    },
+    "maxTokens": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Maximum output tokens. Upper bound enforced by API config."
+    }
+  }
+}
