@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import json
+import os
+import uuid
 from pathlib import Path
-from typing import Optional
+from typing import Optional, Set
 
 from worker.models import DequeuedMessage
 
@@ -17,6 +19,64 @@ class LocalFileQueue:
         self._failed = root / "failed"
         for directory in (self._pending, self._processing, self._failed):
             directory.mkdir(parents=True, exist_ok=True)
+
+    def enqueue(self, job_id: str) -> None:
+        if not job_id:
+            raise ValueError("jobId is required")
+        enqueued_at = datetime_utc_now_iso()
+        file_name = (
+            f"{enqueued_at.replace(':', '-').replace('.', '-')}_{job_id}_"
+            f"{uuid.uuid4().hex[:8]}.json"
+        )
+        payload = {"jobId": job_id, "enqueuedAt": enqueued_at}
+        path = self._pending / file_name
+        path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+
+    def enqueue_orphan(self, job_id: str) -> bool:
+        """Idempotent enqueue for recovery. Returns False if a message already exists."""
+        if job_id in self.job_ids_in_queue():
+            return False
+        payload = {
+            "jobId": job_id,
+            "enqueuedAt": datetime_utc_now_iso(),
+        }
+        path = self._pending / f"orphan_{job_id}.json"
+        try:
+            with open(path, "x", encoding="utf-8") as handle:
+                handle.write(json.dumps(payload, indent=2) + "\n")
+        except FileExistsError:
+            return False
+        return True
+
+    def job_ids_in_queue(self) -> Set[str]:
+        ids: Set[str] = set()
+        for directory in (self._pending, self._processing, self._failed):
+            for path in directory.glob("*.json"):
+                try:
+                    stored = json.loads(path.read_text(encoding="utf-8"))
+                except (OSError, json.JSONDecodeError):
+                    continue
+                job_id = stored.get("jobId")
+                if job_id:
+                    ids.add(str(job_id))
+        return ids
+
+    def processing_messages(self) -> list[tuple[str, str]]:
+        """Return (receipt_handle, job_id) for every in-flight queue message."""
+        found: list[tuple[str, str]] = []
+        for path in list(self._processing.glob("*.json")):
+            try:
+                stored = json.loads(path.read_text(encoding="utf-8"))
+                job_id = str(stored["jobId"])
+            except (OSError, json.JSONDecodeError, KeyError):
+                continue
+            found.append((path.name, job_id))
+        return found
+
+    def requeue(self, receipt_handle: str) -> None:
+        src = self._processing_path(receipt_handle)
+        dest = self._pending / receipt_handle
+        os.replace(src, dest)
 
     def dequeue(self) -> Optional[DequeuedMessage]:
         pending_files = sorted(
@@ -96,3 +156,14 @@ class LocalFileQueue:
         ):
             raise ValueError(f"Invalid receiptHandle: {receipt_handle}")
         return self._processing / receipt_handle
+
+
+def datetime_utc_now_iso() -> str:
+    from datetime import datetime, timezone
+
+    return (
+        datetime.now(timezone.utc)
+        .replace(microsecond=0)
+        .isoformat()
+        .replace("+00:00", "Z")
+    )

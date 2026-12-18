@@ -5,8 +5,6 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
-import pytest
-
 from worker.inference_handler import FailingInferenceHandler, PLACEHOLDER_PREFIX, PlaceholderInferenceHandler
 from worker.job_processor import JobProcessor
 from worker.local_file_job_repository import LocalFileJobRepository
@@ -47,13 +45,6 @@ def enqueue_job(data_dir: Path, job_id: str) -> str:
     payload = {"jobId": job_id, "enqueuedAt": enqueued_at}
     (pending / file_name).write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     return file_name
-
-
-@pytest.fixture
-def data_dir(tmp_path: Path) -> Path:
-    root = tmp_path / "data"
-    root.mkdir()
-    return root
 
 
 def test_processor_completes_job_and_acks_queue(data_dir: Path) -> None:

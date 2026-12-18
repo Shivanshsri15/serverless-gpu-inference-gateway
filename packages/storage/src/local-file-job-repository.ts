@@ -36,6 +36,8 @@ export class LocalFileJobRepository implements JobRepository {
       completedAt: null,
       result: null,
       error: null,
+      ownerId: null,
+      leaseExpiresAt: null,
     };
 
     await this.writeAtomic(filePath, record);

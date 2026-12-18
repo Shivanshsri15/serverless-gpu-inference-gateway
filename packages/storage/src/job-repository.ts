@@ -15,6 +15,8 @@ export interface JobUpdate {
   completedAt?: string | null;
   result?: string | null;
   error?: string | null;
+  ownerId?: string | null;
+  leaseExpiresAt?: string | null;
 }
 
 /**

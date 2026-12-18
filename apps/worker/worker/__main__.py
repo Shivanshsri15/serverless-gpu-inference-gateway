@@ -3,26 +3,20 @@ from __future__ import annotations
 import argparse
 import logging
 import time
+import uuid
 
 from worker.config import load_config
 from worker.inference_handler import PlaceholderInferenceHandler
 from worker.job_processor import JobProcessor
 from worker.local_file_job_repository import LocalFileJobRepository
 from worker.local_file_queue import LocalFileQueue
+from worker.recovery import WorkerRecovery
 
 
 def configure_logging(level: str) -> None:
     logging.basicConfig(
         level=getattr(logging, level.upper(), logging.INFO),
         format="%(message)s",
-    )
-
-
-def build_processor(data_dir: str) -> JobProcessor:
-    return JobProcessor(
-        queue=LocalFileQueue(data_dir),
-        job_repository=LocalFileJobRepository(data_dir),
-        inference_handler=PlaceholderInferenceHandler(),
     )
 
 
@@ -37,12 +31,28 @@ def main() -> None:
 
     config = load_config()
     configure_logging(config.log_level)
-    processor = build_processor(config.data_dir)
+    queue = LocalFileQueue(config.data_dir)
+    job_repository = LocalFileJobRepository(config.data_dir)
+    owner_id = str(uuid.uuid4())
+    processor = JobProcessor(
+        queue=queue,
+        job_repository=job_repository,
+        inference_handler=PlaceholderInferenceHandler(),
+        owner_id=owner_id,
+        lease_seconds=config.stale_after_seconds,
+    )
+    recovery = WorkerRecovery(
+        queue=queue,
+        job_repository=job_repository,
+        stale_after_seconds=config.stale_after_seconds,
+    )
+    recovery.run()
 
     logging.info(
-        '{"msg":"worker started","data_dir":"%s","poll_interval_seconds":%s,"once":%s}',
+        '{"msg":"worker started","data_dir":"%s","poll_interval_seconds":%s,"stale_after_seconds":%s,"once":%s}',
         config.data_dir,
         config.poll_interval_seconds,
+        config.stale_after_seconds,
         str(args.once).lower(),
     )
 

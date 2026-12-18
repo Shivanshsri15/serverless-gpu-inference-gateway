@@ -24,6 +24,8 @@ export interface JobRecord {
   completedAt: string | null;
   result: string | null;
   error: string | null;
+  ownerId: string | null;
+  leaseExpiresAt: string | null;
 }
 
 /** GET /api/v1/jobs/:jobId */

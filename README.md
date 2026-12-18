@@ -356,6 +356,7 @@ Validation:
 | `MAX_TOKENS_LIMIT` | `2048` | API |
 | `LOG_LEVEL` | `info` | API + worker |
 | `WORKER_POLL_INTERVAL_SECONDS` | `1` | Worker (idle poll) |
+| `WORKER_STALE_AFTER_SECONDS` | `30` | Worker lease length (heartbeat renews it during inference) |
 
 Runtime files are gitignored:
 

@@ -48,6 +48,15 @@
     },
     "error": {
       "type": ["string", "null"]
+    },
+    "ownerId": {
+      "type": ["string", "null"],
+      "description": "Worker that currently holds the processing lease"
+    },
+    "leaseExpiresAt": {
+      "type": ["string", "null"],
+      "format": "date-time",
+      "description": "When the processing lease expires unless renewed by heartbeat"
     }
   }
 }

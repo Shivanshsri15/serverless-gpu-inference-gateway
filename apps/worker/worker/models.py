@@ -17,6 +17,8 @@ class JobRecord:
     completed_at: Optional[str]
     result: Optional[str]
     error: Optional[str]
+    owner_id: Optional[str] = None
+    lease_expires_at: Optional[str] = None
 
     def to_json_dict(self) -> dict:
         return {
@@ -29,6 +31,8 @@ class JobRecord:
             "completedAt": self.completed_at,
             "result": self.result,
             "error": self.error,
+            "ownerId": self.owner_id,
+            "leaseExpiresAt": self.lease_expires_at,
         }
 
     @classmethod
@@ -43,6 +47,8 @@ class JobRecord:
             completed_at=data.get("completedAt"),
             result=data.get("result"),
             error=data.get("error"),
+            owner_id=data.get("ownerId"),
+            lease_expires_at=data.get("leaseExpiresAt"),
         )
 
 
